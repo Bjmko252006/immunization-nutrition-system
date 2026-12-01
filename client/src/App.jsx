@@ -122,7 +122,12 @@ function ChildForm({ token, child, onSaved, onCancel }) {
       <h2>{child ? 'Edit child (TCL)' : 'Register child (TCL)'}</h2>
       <div>
         <label>TCL number</label>
-        <input value={form.tcl_number} onChange={set('tcl_number')} required />
+        <input
+          value={form.tcl_number}
+          onChange={set('tcl_number')}
+          required={!!child}
+          placeholder={child ? '' : 'Auto (e.g. TCL-0001)'}
+        />
       </div>
       <div>
         <label>Child name</label>

@@ -57,11 +57,30 @@ router.get('/', async (req, res) => {
   }
 });
 
-// Mag-register ng bata
+// Susunod na TCL number (TCL-0001, TCL-0002, ...)
+async function nextTclNumber() {
+  const all = await Child.find({ tcl_number: /^TCL-\d+$/i }).select('tcl_number');
+  const max = all.reduce((m, c) => Math.max(m, parseInt(c.tcl_number.split('-')[1], 10)), 0);
+  return `TCL-${String(max + 1).padStart(4, '0')}`;
+}
+
+// Mag-register ng bata (awtomatiko ang TCL number kung walang inilagay)
 router.post('/', async (req, res) => {
   try {
-    const child = await Child.create({ ...pickFields(req.body), registered_by: req.user.id });
-    res.status(201).json(child);
+    const data = { ...pickFields(req.body), registered_by: req.user.id };
+    const auto = !data.tcl_number || !String(data.tcl_number).trim();
+    for (let attempt = 0; attempt < 5; attempt++) {
+      if (auto) data.tcl_number = await nextTclNumber();
+      try {
+        const child = await Child.create(data);
+        return res.status(201).json(child);
+      } catch (err) {
+        // may ibang nauna sa parehong numero: ulitin kung auto
+        if (err.code === 11000 && auto) continue;
+        throw err;
+      }
+    }
+    res.status(409).json({ message: 'Could not generate TCL number, try again' });
   } catch (err) {
     if (err.code === 11000) {
       return res.status(409).json({ message: 'TCL number already exists' });
