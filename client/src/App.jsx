@@ -150,12 +150,40 @@ function ChildForm({ token, child, onSaved, onCancel }) {
       </div>
       <div>
         <label>Guardian contact</label>
-        <input
-          placeholder="+639XXXXXXXXX"
-          value={form.guardian_contact}
-          onChange={set('guardian_contact')}
-          required
-        />
+        <div style={{ display: 'flex', alignItems: 'stretch' }}>
+          <span
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              padding: '0 12px',
+              background: '#e2e8f0',
+              border: '1px solid #cbd5e1',
+              borderRight: 'none',
+              borderRadius: '8px 0 0 8px',
+              fontWeight: 600,
+            }}
+          >
+            +63
+          </span>
+          <input
+            style={{ borderRadius: '0 8px 8px 0', flex: 1, minWidth: 0 }}
+            inputMode="numeric"
+            placeholder="9XXXXXXXXX"
+            pattern="9[0-9]{9}"
+            maxLength={13}
+            title="10 digits na nagsisimula sa 9, halimbawa 9171234567"
+            value={(form.guardian_contact || '').replace(/^\+63/, '')}
+            onChange={(e) => {
+              // tumatanggap din ng paste na +63..., 63... o 09...
+              let d = e.target.value.replace(/\D/g, '');
+              if (d.startsWith('63') && d.length > 10) d = d.slice(2);
+              else if (d.startsWith('0')) d = d.slice(1);
+              d = d.slice(0, 10);
+              setForm({ ...form, guardian_contact: d ? `+63${d}` : '' });
+            }}
+            required
+          />
+        </div>
       </div>
       <div className="full">
         <label>Purok / address</label>
