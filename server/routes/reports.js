@@ -62,8 +62,7 @@ router.get('/summary', async (req, res) => {
     atRisk.sort((a, b) => (a.risk === b.risk ? 0 : a.risk === 'Severe' ? -1 : 1));
 
     // defaulters: Pending o Defaulter na lampas na sa scheduled date
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date(Math.floor(Date.now() / DAY) * DAY);
     const overdue = await ImmunizationRecord.find({
       status: { $in: ['Pending', 'Defaulter'] },
       scheduled_date: { $lt: today },
@@ -75,8 +74,7 @@ router.get('/summary', async (req, res) => {
     const defaulters = overdue
       .filter((r) => r.child_id)
       .map((r) => {
-        const due = new Date(r.scheduled_date);
-        due.setHours(0, 0, 0, 0);
+        const due = Math.floor(new Date(r.scheduled_date).getTime() / DAY) * DAY;
         return {
           tcl_number: r.child_id.tcl_number,
           child_name: r.child_id.child_name,
@@ -85,7 +83,7 @@ router.get('/summary', async (req, res) => {
           vaccine_name: r.vaccine_name,
           dose_number: r.dose_number,
           scheduled_date: r.scheduled_date,
-          days_overdue: Math.round((today - due) / DAY),
+          days_overdue: Math.floor((today.getTime() - due) / DAY),
         };
       });
 

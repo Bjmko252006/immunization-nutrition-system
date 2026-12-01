@@ -32,6 +32,7 @@ app.use('/api/children', require('./routes/children'));
 app.use('/api/immunizations', require('./routes/immunizations'));
 app.use('/api/nutrition', require('./routes/nutrition'));
 app.use('/api/reports', require('./routes/reports'));
+app.use('/api/sms', require('./routes/sms'));
 
 const PORT = process.env.PORT || 5000;
 

@@ -7,11 +7,12 @@ const { protect } = require('../middleware/auth');
 const router = express.Router();
 router.use(protect);
 
+const DAY = 24 * 60 * 60 * 1000;
+
 // Listahan ng defaulters: Pending pa at lampas na sa scheduled date
 router.get('/defaulters', async (req, res) => {
   try {
-    const today = new Date();
-    today.setHours(0, 0, 0, 0);
+    const today = new Date(Math.floor(Date.now() / DAY) * DAY);
     const records = await ImmunizationRecord.find({
       status: { $in: ['Pending', 'Defaulter'] },
       scheduled_date: { $lt: today },
