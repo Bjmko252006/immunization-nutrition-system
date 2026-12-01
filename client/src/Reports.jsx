@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react';
 import { api } from './api';
+import { formatAge } from './formatAge';
 
 const RISK_COLORS = {
   Severe: '#a11212',
@@ -77,7 +78,7 @@ export default function Reports({ token }) {
             <tr>
               <th>TCL No.</th>
               <th>Child</th>
-              <th>Age (months)</th>
+              <th>Age</th>
               <th>Risk</th>
               <th>WAZ</th>
               <th>HAZ</th>
@@ -99,7 +100,7 @@ export default function Reports({ token }) {
               <tr key={c.tcl_number}>
                 <td>{c.tcl_number}</td>
                 <td>{c.child_name}</td>
-                <td>{c.age_months}</td>
+                <td>{formatAge(c.age_months)}</td>
                 <td style={{ color: RISK_COLORS[c.risk], fontWeight: 600 }}>{c.risk}</td>
                 <td>{c.waz}</td>
                 <td>{c.haz}</td>

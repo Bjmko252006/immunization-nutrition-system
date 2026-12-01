@@ -5,6 +5,7 @@ import Defaulters from './Defaulters';
 import Nutrition from './Nutrition';
 import Reports from './Reports';
 import Accounts from './Accounts';
+import { formatAge } from './formatAge';
 
 function ageInMonths(birthDate) {
   const b = new Date(birthDate);
@@ -250,7 +251,7 @@ function ChildrenTab({ token, onLogout }) {
               <th>TCL No.</th>
               <th>Child</th>
               <th>Sex</th>
-              <th>Age (months)</th>
+              <th>Age</th>
               <th>Nutrition risk</th>
               <th>Guardian</th>
               <th>Contact</th>
@@ -271,7 +272,7 @@ function ChildrenTab({ token, onLogout }) {
                 <td>{c.tcl_number}</td>
                 <td>{c.child_name}</td>
                 <td>{c.sex}</td>
-                <td>{ageInMonths(c.birth_date)}</td>
+                <td>{formatAge(ageInMonths(c.birth_date))}</td>
                 <td>
                   <RiskBadge risk={c.latest_risk} />
                 </td>
